@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Інтерактивний урок: Хостинг та GitHub Pages</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Анімації */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Навігація прогресу */
+        .progress-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: #e5e7eb;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .step:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .step.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        .step.completed {
+            background: #10b981;
+            color: white;
+        }
+
+        .step-icon {
+            font-size: 18px;
+        }
+
+        /* Hero секція */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 100px 20px 50px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .floating-icons {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .floating-icon {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.3;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-icon:nth-child(1) { top: 20%; left: 10%; animation-delay: 0s; }
+        .floating-icon:nth-child(2) { top: 60%; right: 15%; animation-delay: 2s; }
+        .floating-icon:nth-child(3) { top: 30%; right: 20%; animation-delay: 4s; }
+        .floating-icon:nth-child(4) { bottom: 20%; left: 20%; animation-delay: 1s; }
+
+        .hero-content {
+            z-index: 10;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-weight: 800;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+
+        .lesson-timer {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            margin-bottom: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #667eea;
+            padding: 15px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            display: inline-block;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        /* Контейнер секцій */
+        .section {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 80px 20px;
+            display: none;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            color: white;
+            text-align: center;
+            margin-bottom: 50px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* Картки */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+        }
+
+        .card h3 {
+            color: #667eea;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Акордеон */
+        .accordion {
+            margin-top: 20px;
+        }
+
+        .accordion-item {
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            background: #f9fafb;
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .accordion-header:hover {
+            background: #f3f4f6;
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            padding: 0 20px;
+        }
+
+        .accordion-content.active {
+            max-height: 500px;
+            padding: 20px;
+        }
+
+        .accordion-icon {
+            transition: transform 0.3s;
+        }
+
+        .accordion-header.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Фліп-картки для хостингів */
+        .flip-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .flip-card {
+            height: 300px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .flip-card-front {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .flip-card-back {
+            background: white;
+            color: #333;
+            transform: rotateY(180deg);
+            border: 3px solid #667eea;
+        }
+
+        .flip-card h4 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+
+        .flip-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        /* Інфографіка GitHub Pages */
+        .github-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 30px 0;
+            padding: 30px;
+            background: #f3f4f6;
+            border-radius: 20px;
+        }
+
+        .flow-step {
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            transition: transform 0.3s;
+        }
+
+        .flow-step:hover {
+            transform: scale(1.05);
+        }
+
+        .flow-step::after {
+            content: '→';
+            position: absolute;
+            right: -30px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .flow-step:last-child::after {
+            display: none;
+        }
+
+        .flow-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* Інструкція з кроками */
+        .steps-container {
+            margin-top: 30px;
+        }
+
+        .step-detail {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+            padding: 25px;
+            background: #f9fafb;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .step-detail:hover {
+            background: #f3f4f6;
+            transform: translateX(10px);
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .code-block {
+            background: #1f2937;
+            color: #e5e7eb;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            position: relative;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #764ba2;
+        }
+
+        /* Тест */
+        .quiz-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .question {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .question h4 {
+            color: #1f2937;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            background: #f3f4f6;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .option:hover {
+            background: #e5e7eb;
+            border-color: #667eea;
+        }
+
+        .option.selected {
+            background: #dbeafe;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+
+        .option.wrong {
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+
+        .option input[type="checkbox"],
+        .option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.3s;
+        }
+
+        .btn-check:hover {
+            transform: scale(1.05);
+        }
+
+        .result {
+            text-align: center;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: fadeInUp 0.5s;
+        }
+
+        .result.excellent {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .result.good {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .result.bad {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .grade {
+            font-size: 4rem;
+            font-weight: 800;
+            margin: 20px 0;
+        }
+
+        /* Конфетті */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            animation: confetti 3s ease-out forwards;
+        }
+
+        /* Навігація внизу */
+        .section-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            gap: 20px;
+        }
+
+        .btn-nav {
+            padding: 12px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-prev {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-prev:hover {
+            background: #f3f4f6;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-next:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Галерея робіт */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .gallery-item {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .gallery-placeholder {
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .gallery-info {
+            padding: 20px;
+        }
+
+        .gallery-info h4 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        /* Футер */
+        footer {
+            background: #1f2937;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 50px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: #9ca3af;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        /* Адаптивність */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .section-title { font-size: 1.8rem; }
+            .progress-steps { gap: 10px; }
+            .step { font-size: 12px; padding: 6px 12px; }
+            .github-flow { flex-direction: column; }
+            .flow-step::after { content: '↓'; right: 50%; top: 100%; transform: translateX(50%); }
+            .flip-cards { grid-template-columns: 1fr; }
+        }
+
+        /* Підказки */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            border-bottom: 2px dotted #667eea;
+            cursor: help;
+        }
+
+        .tooltip-text {
+            visibility: hidden;
+            width: 250px;
+            background: #1f2937;
+            color: white;
+            text-align: center;
+            border-radius: 10px;
+            padding: 10px;
+            position: absolute;
+            z-index: 100;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 14px;
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Темна тема */
+        body.dark-theme {
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+        }
+
+        body.dark-theme .card {
+            background: #374151;
+            color: #e5e7eb;
+        }
+
+        body.dark-theme .accordion-header {
+            background: #4b5563;
+            color: #e5e7eb;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            font-size: 1.5rem;
+            z-index: 1000;
+            transition: transform 0.3s;
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(20deg);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Навігація прогресу -->
+    <nav class="progress-nav">
+        <div class="progress-steps">
+            <div class="step active" onclick="goToSection(0)">
+                <span class="step-icon">🎯</span>
+                <span>Старт</span>
+            </div>
+            <div class="step" onclick="goToSection(1)">
+                <span class="step-icon">☁️</span>
+                <span>Хостинг</span>
+            </div>
+            <div class="step" onclick="goToSection(2)">
+                <span class="step-icon">🌐</span>
+                <span>Види</span>
+            </div>
+            <div class="step" onclick="goToSection(3)">
+                <span class="step-icon">💻</span>
+                <span>GitHub</span>
+            </div>
+            <div class="step" onclick="goToSection(4)">
+                <span class="step-icon">🛠️</span>
+                <span>Практика</span>
+            </div>
+            <div class="step" onclick="goToSection(5)">
+                <span class="step-icon">✅</span>
+                <span>Тест</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero секція -->
+    <section class="hero" id="section-0">
+        <div class="floating-icons">
+            <div class="floating-icon">☁️</div>
+            <div class="floating-icon">💻</div>
+            <div class="floating-icon">🌐</div>
+            <div class="floating-icon">⚡</div>
+        </div>
+        
+        <div class="hero-content">
+            <div class="lesson-timer">
+                <span>⏱️</span>
+                <span>Тривалість уроку: 45 хвилин</span>
+            </div>
+            <h1>Хостинг та GitHub Pages</h1>
+            <p>Сьогодні ви навчитеся публікувати веб-сторінки в інтернеті безкоштовно! Від створення коду до розміщення на сервері — все за 5 простих кроків.</p>
+            <a href="#" class="btn-primary" onclick="nextSection(); return false;">🚀 Почати урок</a>
+        </div>
+    </section>
+
+    <!-- Секція 1: Що таке хостинг -->
+    <section class="section" id="section-1">
+        <h2 class="section-title">🎯 Що таке хостинг?</h2>
+        
+        <div class="card">
+            <h3><span>📖</span> Визначення</h3>
+            <p><strong>Хостинг</strong> — це послуга з розміщення сайту на сервері, що 24/7 підключений до інтернету. Уявіть, що це <span class="tooltip">оренда квартири<span class="tooltip-text">Сервер = квартира<br>Файли сайту = меблі<br>Домен = адреса квартири</span></span> для вашого сайту.</p>
+            
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>🔍 Детальне пояснення</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <p>Коли ви створюєте сайт, ви маєте файли (HTML, CSS, зображення). Щоб інші люди могли бачити ваш сайт, ці файли потрібно розмістити на комп'ютері, який постійно працює та підключений до інтернету — це і є <strong>сервер</strong>. Хостинг-провайдери надають такі сервери в оренду.</p>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>🏠 Аналогія з життям</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <p>Ваш сайт = ваші речі<br>
+                        Сервер = квартира/будинок<br>
+                        Хостинг = оренда житла<br>
+                        Домен = адреса вашого будинку<br>
+                        <br>
+                        Без хостингу сайт "живе" тільки на вашому комп'ютері, і ніхто інший не може його побачити!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><span>🎥</span> Відео-пояснення</h3>
+            <p>Ось коротке відео, яке пояснює хостинг простими словами (2 хвилини):</p>
+            <div style="background: #f3f4f6; border-radius: 15px; height: 300px; display: flex; justify-content: center; align-items: center; margin-top: 15px;">
+                <p style="color: #6b7280;">📺 Місце для YouTube відео<br><small>Вставте код вбудовування відео сюди</small></p>
+            </div>
+        </div>
+
+        <div class="section-nav">
+            <button class="btn-nav btn-prev" onclick="prevSection()">← Назад</button>
+            <button class="btn-nav btn-next" onclick="nextSection()">Далі →</button>
+        </div>
+    </section>
+
+    <!-- Секція 2: Види хостингів -->
+    <section class="section" id="section-2">
+        <h2 class="section-title">🌐 Види хостингів</h2>
+        
+        <div class="card">
+            <h3><span>🔄</span> Порівняння типів хостингу</h3>
+            <p>Клікніть на картку, щоб перевернути її та побачити деталі:</p>
+            
+            <div class="flip-cards">
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <div class="flip-icon">🏠</div>
+                            <h4>Віртуальний хостинг</h4>
+                            <p>(Shared Hosting)</p>
+                            <small>Клікніть, щоб дізнатися більше →</small>
+                        </div>
+                        <div class="flip-card-back">
+                            <h4>🏠 Shared Hosting</h4>
+                            <p><strong>Ціна:</strong> $2-10/міс<br>
+                            <strong>Для кого:</strong> Початківці, блоги<br>
+                            <strong>Плюси:</strong> Дешево, просто<br>
+                            <strong>Мінуси:</strong> Повільно, обмежені ресурси</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <div class="flip-icon">🏢</div>
+                            <h4>VPS хостинг</h4>
+                            <p>(Virtual Private Server)</p>
+                            <small>Клікніть, щоб дізнатися більше →</small>
+                        </div>
+                        <div class="flip-card-back">
+                            <h4>🏢 VPS Hosting</h4>
+                            <p><strong>Ціна:</strong> $5-50/міс<br>
+                            <strong>Для кого:</strong> Сайти середнього розміру<br>
+                            <strong>Плюси:</strong> Більше ресурсів, контроль<br>
+                            <strong>Мінуси:</strong> Потрібні технічні знання</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <div class="flip-icon">🌩️</div>
+                            <h4>Хмарний хостинг</h4>
+                            <p>(Cloud Hosting)</p>
+                            <small>Клікніть, щоб дізнатися більше →</small>
+                        </div>
+                        <div class="flip-card-back">
+                            <h4>🌩️ Cloud Hosting</h4>
+                            <p><strong>Ціна:</strong> $10-200/міс<br>
+                            <strong>Для кого:</strong> Бізнес, магазини<br>
+                            <strong>Плюси:</strong> Масштабованість, надійність<br>
+                            <strong>Мінуси:</strong> Складна ціноутворення</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <div class="flip-icon">🖥️</div>
+                            <h4>Виділений сервер</h4>
+                            <p>(Dedicated Server)</p>
+                            <small>Клікніть, щоб дізнатися більше →</small>
+                        </div>
+                        <div class="flip-card-back">
+                            <h4>🖥️ Dedicated</h4>
+                            <p><strong>Ціна:</strong> $80-500/міс<br>
+                            <strong>Для кого:</strong> Великі компанії<br>
+                            <strong>Плюси:</strong> Повний контроль, потужність<br>
+                            <strong>Мінуси:</strong> Дорого, потрібні експерти</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><span>🔗</span> Що таке домен?</h3>
+            <p><strong>Домен</strong> — це адреса вашого сайту в інтернеті (наприклад, google.com, ukr.net). Система працює так:</p>
+            <div class="github-flow" style="flex-wrap: nowrap; overflow-x: auto;">
+                <div class="flow-step">
+                    <div class="flow-icon">📝</div>
+                    <p>Домен<br>(ім'я)</p>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-icon">🔄</div>
+                    <p>DNS<br>(перетворення)</p>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-icon">🌐</div>
+                    <p>IP-адреса<br>(цифри)</p>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-icon">💻</div>
+                    <p>Сервер<br>(комп'ютер)</p>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-icon">📄</div>
+                    <p>Сайт<br>(файли)</p>
+                </div>
+            </div>
+            <p style="margin-top: 15px;"><strong>Популярні домени:</strong> .com (комерційні), .ua (Україна), .org (організації), .github.io (безкоштовно від GitHub)</p>
+        </div>
+
+        <div class="section-nav">
+            <button class="btn-nav btn-prev" onclick="prevSection()">← Назад</button>
+            <button class="btn-nav btn-next" onclick="nextSection()">Далі →</button>
+        </div>
+    </section>
+
+    <!-- Секція 3: GitHub Pages -->
+    <section class="section" id="section-3">
+        <h2 class="section-title">💻 GitHub Pages</h2>
+        
+        <div class="card">
+            <h3><span>⭐</span> Що це таке?</h3>
+            <p><strong>GitHub Pages</strong> — це безкоштовний хостинг від GitHub для статичних веб-сайтів. Ідеально підходить для портфоліо, презентацій та навчальних проєктів.</p>
+            
+            <div style="background: linear-gradient(135deg, #24292e 0%, #586069 100%); color: white; padding: 25px; border-radius: 15px; margin-top: 20px;">
+                <h4 style="color: white; margin-bottom: 15px;">✨ Переваги GitHub Pages:</h4>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin-bottom: 10px;">✅ <strong>Безкоштовно</strong> — 0$ на місяць</li>
+                    <li style="margin-bottom: 10px;">🔒 <strong>HTTPS</strong> — безпечне з'єднання</li>
+                    <li style="margin-bottom: 10px;">🔄 <strong>Автооновлення</strong> — зміни з'являються за 2-5 хв</li>
+                    <li style="margin-bottom: 10px;">🌐 <strong>Власний домен</strong> — username.github.io</li>
+                    <li>💾 <strong>Git інтеграція</strong> — контроль версій</li>
+                </ul>
+            </div>
+            
+            <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                <p><strong>⚠️ Обмеження:</strong> Тільки статичні файли (HTML/CSS/JS), без PHP/баз даних. Репозиторій має бути публічним (для безкоштовного тарифу).</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><span>⚙️</span> Як це працює?</h3>
+            <div class="github-flow">
+                <div class="flow-step">
+                    <div class="flow-icon">💻</div>
+                    <p>Ви пишете код</p>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-icon">⬆️</div>
+                    <p>Завантажуєте на GitHub</p>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-icon">⚙️</div>
+                    <p>GitHub Pages обробляє</p>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-icon">🌐</div>
+                    <p>Сайт онлайн!</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-nav">
+            <button class="btn-nav btn-prev" onclick="prevSection()">← Назад</button>
+            <button class="btn-nav btn-next" onclick="nextSection()">Далі →</button>
+        </div>
+    </section>
+
+    <!-- Секція 4: Практична робота -->
+    <section class="section" id="section-4">
+        <h2 class="section-title">🛠️ Практична робота</h2>
+        
+        <div class="card">
+            <h3><span>📤</span> Спосіб 1: Завантаження файлу</h3>
+            <div class="steps-container">
+                <div class="step-detail">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Створіть репозиторій</h4>
+                        <p>Увійдіть у GitHub → Натисніть "+" → "New repository" → Назвіть <code>username.github.io</code> (замість username ваш нік)</p>
+                    </div>
+                </div>
+                <div class="step-detail">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Завантажте файл</h4>
+                        <p>Натисніть "Add file" → "Upload files" → Виберіть ваш <code>index.html</code> → "Commit changes"</p>
+                    </div>
+                </div>
+                <div class="step-detail">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Увімкніть GitHub Pages</h4>
+                        <p>Settings → Pages → Source: Deploy from a branch → Branch: main → Save</p>
+                    </div>
+                </div>
+                <div class="step-detail">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h4>Зачекайте 2-5 хвилин</h4>
+                        <p>Ваш сайт буде доступний за адресою: <code>https://username.github.io</code></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><span>✏️</span> Спосіб 2: Створення файлу в GitHub</h3>
+            <div class="steps-container">
+                <div class="step-detail">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Створіть репозиторій</h4>
+                        <p>Так само, як у способі 1</p>
+                    </div>
+                </div>
+                <div class="step-detail">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Створіть файл онлайн</h4>
+                        <p>"Add file" → "Create new file" → Назва: <code>index.html</code></p>
+                    </div>
+                </div>
+                <div class="step-detail">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Вставте код</h4>
+                        <p>Скопіюйте код нижче та вставте в редактор</p>
+                        <div class="code-block">
+                            <button class="copy-btn" onclick="copyCode()">Копіювати</button>
+                            <pre id="code-to-copy">&lt;!DOCTYPE html&gt;
+&lt;html lang="uk"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Мій перший сайт&lt;/title&gt;
+    &lt;style&gt;
+        body { 
+            font-family: Arial; 
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-align: center;
+            padding: 50px;
+        }
+        h1 { font-size: 3rem; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Вітаю! 👋&lt;/h1&gt;
+    &lt;p&gt;Я — учень 11 класу&lt;/p&gt;
+    &lt;p&gt;Цей сайт розміщено на GitHub Pages&lt;/p&gt;
+    &lt;p&gt;Дата: &lt;script&gt;document.write(new Date().toLocaleDateString())&lt;/script&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-detail">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h4>Збережіть та опублікуйте</h4>
+                        <p>Прокрутіть вниз → "Commit new file" → Перейдіть у Settings → Pages → Увімкніть GitHub Pages</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><span>⚠️</span> Типові помилки</h3>
+            <ul style="list-style: none; padding: 0;">
+                <li style="padding: 10px; background: #fee2e2; border-radius: 8px; margin-bottom: 10px;">❌ <strong>Неправильна назва:</strong> Файл має називатися саме <code>index.html</code> (з малої літери)</li>
+                <li style="padding: 10px; background: #fee2e2; border-radius: 8px; margin-bottom: 10px;">❌ <strong>Не ввімкнено Pages:</strong> Без цього кроку сайт не буде доступний онлайн</li>
+                <li style="padding: 10px; background: #fee2e2; border-radius: 8px;">❌ <strong>Поспішність:</strong> Після ввімкнення Pages потрібно почекати 2-5 хвилин</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3><span>🎨</span> Галерея робіт учнів</h3>
+            <p>Поділіться посиланням на свій сайт:</p>
+            <div style="display: flex; gap: 10px; margin: 20px 0;">
+                <input type="text" placeholder="https://username.github.io" style="flex: 1; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px;">
+                <button style="background: #667eea; color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer;">Надіслати</button>
+            </div>
+            
+            <div class="gallery">
+                <div class="gallery-item">
+                    <div class="gallery-placeholder">👨‍💻</div>
+                    <div class="gallery-info">
+                        <h4>Приклад роботи 1</h4>
+                        <p>github.io/site1</p>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-placeholder">👩‍💻</div>
+                    <div class="gallery-info">
+                        <h4>Приклад роботи 2</h4>
+                        <p>github.io/site2</p>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-placeholder">🎓</div>
+                    <div class="gallery-info">
+                        <h4>Ваше місце</h4>
+                        <p>Додайте свій сайт!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-nav">
+            <button class="btn-nav btn-prev" onclick="prevSection()">← Назад</button>
+            <button class="btn-nav btn-next" onclick="nextSection()">Перейти до тесту →</button>
+        </div>
+    </section>
+
+    <!-- Секція 5: Тест -->
+    <section class="section" id="section-5">
+        <h2 class="section-title">✅ Перевірка знань</h2>
+        
+        <div class="quiz-container">
+            <div id="quiz-content">
+                <div class="question" data-type="single">
+                    <h4>1. Що таке хостинг?</h4>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="q1" value="a">
+                            <span>Програма для створення сайтів</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q1" value="b">
+                            <span>Послуга з розміщення сайту на сервері</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q1" value="c">
+                            <span>Мова програмування</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q1" value="d">
+                            <span>Браузер для перегляду сайтів</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question" data-type="match">
+                    <h4>2. Встановіть відповідність: Вид хостингу → Опис</h4>
+                    <div class="options">
+                        <label class="option">
+                            <input type="checkbox" name="q2" value="a">
+                            <span>Віртуальний хостинг — дорогий, для великих компаній</span>
+                        </label>
+                        <label class="option">
+                            <input type="checkbox" name="q2" value="b">
+                            <span>VPS — більше ресурсів, середній рівень</span>
+                        </label>
+                        <label class="option">
+                            <input type="checkbox" name="q2" value="c">
+                            <span>Хмарний — масштабований, оплата за використання</span>
+                        </label>
+                        <label class="option">
+                            <input type="checkbox" name="q2" value="d">
+                            <span>Виділений сервер — дешевий, для початківців</span>
+                        </label>
+                    </div>
+                    <p style="color: #6b7280; font-size: 0.9rem; margin-top: 10px;">💡 Підказка: правильних відповідей 2 (b та c)</p>
+                </div>
+
+                <div class="question" data-type="multi">
+                    <h4>3. Які переваги GitHub Pages? (Виберіть 3)</h4>
+                    <div class="options">
+                        <label class="option">
+                            <input type="checkbox" name="q3" value="a">
+                            <span>Безкоштовно</span>
+                        </label>
+                        <label class="option">
+                            <input type="checkbox" name="q3" value="b">
+                            <span>Підтримка PHP та баз даних</span>
+                        </label>
+                        <label class="option">
+                            <input type="checkbox" name="q3" value="c">
+                            <span>Безкоштовний HTTPS</span>
+                        </label>
+                        <label class="option">
+                            <input type="checkbox" name="q3" value="d">
+                            <span>Власний домен .github.io</span>
+                        </label>
+                        <label class="option">
+                            <input type="checkbox" name="q3" value="e">
+                            <span>Автоматичне оновлення</span>
+                        </label>
+                        <label class="option">
+                            <input type="checkbox" name="q3" value="f">
+                            <span>Необмежений трафік</span>
+                        </label>
+                        <label class="option">
+                            <input type="checkbox" name="q3" value="g">
+                            <span>Тільки для комерційного використання</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question" data-type="sequence">
+                    <h4>4. Встановіть правильну послідовність кроків публікації на GitHub Pages:</h4>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="q4" value="a">
+                            <span>1. Увімкнути Pages → 2. Створити репозиторій → 3. Завантажити файл → 4. Отримати посилання</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q4" value="b">
+                            <span>1. Створити репозиторій → 2. Завантажити файл → 3. Увімкнути Pages → 4. Отримати посилання</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q4" value="c">
+                            <span>1. Завантажити файл → 2. Створити репозиторій → 3. Увімкнути Pages → 4. Отримати посилання</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q4" value="d">
+                            <span>1. Отримати посилання → 2. Створити репозиторій → 3. Завантажити файл → 4. Увімкнути Pages</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question" data-type="single">
+                    <h4>5. Яка назва файлу має бути головною для сайту?</h4>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="q5" value="a">
+                            <span>main.html</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q5" value="b">
+                            <span>home.html</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q5" value="c">
+                            <span>index.html</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q5" value="d">
+                            <span>start.html</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn-check" onclick="checkQuiz()">Перевірити відповіді</button>
+            </div>
+
+            <div id="quiz-result" class="result">
+                <h3>Результат тесту</h3>
+                <div class="grade" id="grade">0</div>
+                <p id="grade-text"></p>
+                <div id="mistakes" style="margin-top: 20px; text-align: left;"></div>
+                <button class="btn-check" onclick="retryQuiz()" style="margin-top: 20px;">Спробувати ще раз</button>
+            </div>
+        </div>
+
+        <div class="section-nav">
+            <button class="btn-nav btn-prev" onclick="prevSection()">← Назад до практики</button>
+            <button class="btn-nav btn-next" onclick="goToSection(0)">На початок ↑</button>
+        </div>
+    </section>
+
+    <!-- Конфетті -->
+    <div class="confetti-container" id="confetti"></div>
+
+    <!-- Кнопка теми -->
+    <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+
+    <!-- Футер -->
+    <footer>
+        <div class="footer-links">
+            <a href="https://github.com" target="_blank">GitHub</a>
+            <a href="https://docs.github.com/pages" target="_blank">GitHub Pages Docs</a>
+            <a href="https://w3schools.com" target="_blank">W3Schools</a>
+        </div>
+        <p>© 2026 Інтерактивний урок з інформатики | 11 клас</p>
+        <p style="margin-top: 10px; color: #9ca3af;">Створено для НМТ-підготовки</p>
+    </footer>
+
+    <script>
+        let currentSection = 0;
+        const totalSections = 6;
+
+        // Ініціалізація
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSteps();
+            startTimer();
+        });
+
+        // Навігація між секціями
+        function goToSection(index) {
+            if (index < 0 || index >= totalSections) return;
+            
+            // Приховати всі секції
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelector('.hero').style.display = 'none';
+            
+            // Показати потрібну
+            if (index === 0) {
+                document.querySelector('.hero').style.display = 'flex';
+            } else {
+                document.getElementById('section-' + index).classList.add('active');
+            }
+            
+            currentSection = index;
+            updateSteps();
+            window.scrollTo(0, 0);
+        }
+
+        function nextSection() {
+            goToSection(currentSection + 1);
+        }
+
+        function prevSection() {
+            goToSection(currentSection - 1);
+        }
+
+        function updateSteps() {
+            const steps = document.querySelectorAll('.step');
+            steps.forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index === currentSection) {
+                    step.classList.add('active');
+                } else if (index < currentSection) {
+                    step.classList.add('completed');
+                }
+            });
+        }
+
+        // Акордеон
+        function toggleAccordion(header) {
+            header.classList.toggle('active');
+            const content = header.nextElementSibling;
+            content.classList.toggle('active');
+        }
+
+        // Копіювання коду
+        function copyCode() {
+            const code = document.getElementById('code-to-copy').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                btn.textContent = 'Скопійовано!';
+                setTimeout(() => btn.textContent = 'Копіювати', 2000);
+            });
+        }
+
+        // Тест
+        function checkQuiz() {
+            let score = 0;
+            const mistakes = [];
+
+            // Питання 1 (одна відповідь)
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            if (q1 && q1.value === 'b') {
+                score++;
+                q1.closest('.option').classList.add('correct');
+            } else {
+                if (q1) q1.closest('.option').classList.add('wrong');
+                mistakes.push('1. Правильна відповідь: Послуга з розміщення сайту на сервері');
+            }
+
+            // Питання 2 (відповідності)
+            const q2 = document.querySelectorAll('input[name="q2"]:checked');
+            let q2Correct = true;
+            const q2Values = Array.from(q2).map(cb => cb.value);
+            if (q2Values.includes('b') && q2Values.includes('c') && q2Values.length === 2) {
+                score++;
+                q2.forEach(cb => cb.closest('.option').classList.add('correct'));
+            } else {
+                q2.forEach(cb => cb.closest('.option').classList.add('wrong'));
+                mistakes.push('2. Правильні відповіді: VPS — більше ресурсів; Хмарний — масштабований');
+                q2Correct = false;
+            }
+
+            // Питання 3 (множинний вибір, 3 правильні)
+            const q3 = document.querySelectorAll('input[name="q3"]:checked');
+            const q3Values = Array.from(q3).map(cb => cb.value);
+            const correctQ3 = ['a', 'c', 'd', 'e']; // a, c, d, e правильні, але треба 3 з 4 основних
+            let q3Score = 0;
+            if (q3Values.includes('a')) q3Score++;
+            if (q3Values.includes('c')) q3Score++;
+            if (q3Values.includes('d')) q3Score++;
+            if (q3Values.includes('e')) q3Score++;
+            
+            if (q3Score >= 3 && !q3Values.includes('b') && !q3Values.includes('g')) {
+                score++;
+                q3.forEach(cb => {
+                    if (['a', 'c', 'd', 'e'].includes(cb.value)) {
+                        cb.closest('.option').classList.add('correct');
+                    }
+                });
+            } else {
+                q3.forEach(cb => cb.closest('.option').classList.add('wrong'));
+                mistakes.push('3. Правильні: Безкоштовно, HTTPS, домен .github.io, автоматичне оновлення (виберіть 3)');
+            }
+
+            // Питання 4 (послідовність)
+            const q4 = document.querySelector('input[name="q4"]:checked');
+            if (q4 && q4.value === 'b') {
+                score++;
+                q4.closest('.option').classList.add('correct');
+            } else {
+                if (q4) q4.closest('.option').classList.add('wrong');
+                mistakes.push('4. Правильна послідовність: Репозиторій → Файл → Pages → Посилання');
+            }
+
+            // Питання 5 (одна відповідь)
+            const q5 = document.querySelector('input[name="q5"]:checked');
+            if (q5 && q5.value === 'c') {
+                score++;
+                q5.closest('.option').classList.add('correct');
+            } else {
+                if (q5) q5.closest('.option').classList.add('wrong');
+                mistakes.push('5. Правильна відповідь: index.html');
+            }
+
+            // Відображення результату
+            const resultDiv = document.getElementById('quiz-result');
+            const gradeDiv = document.getElementById('grade');
+            const gradeText = document.getElementById('grade-text');
+            const mistakesDiv = document.getElementById('mistakes');
+
+            // Система оцінювання
+            let grade = 1;
+            let message = '';
+            let resultClass = '';
+
+            if (score === 5) {
+                grade = 12;
+                message = '🎉 Відмінно! Ви чудово засвоїли матеріал!';
+                resultClass = 'excellent';
+                showConfetti();
+            } else if (score === 4) {
+                grade = 10;
+                message = '👍 Добре! Маленькі прогалини, але загалом відмінно!';
+                resultClass = 'good';
+            } else if (score === 3) {
+                grade = 7;
+                message = '🙂 Задовільно. Рекомендую повторити матеріал.';
+                resultClass = 'good';
+            } else if (score === 2) {
+                grade = 4;
+                message = '😕 Потрібно більше практики. Перегляньте урок ще раз.';
+                resultClass = 'bad';
+            } else if (score === 1) {
+                grade = 2;
+                message = '😟 Погано. Обов\'язково повторіть тему!';
+                resultClass = 'bad';
+            } else {
+                grade = 1;
+                message = '❌ Дуже погано. Почніть вивчення з початку.';
+                resultClass = 'bad';
+            }
+
+            gradeDiv.textContent = grade;
+            gradeText.textContent = message;
+            resultDiv.className = 'result show ' + resultClass;
+            
+            mistakesDiv.innerHTML = mistakes.length ? 
+                '<h4>Помилки:</h4><ul>' + mistakes.map(m => '<li>' + m + '</li>').join('') + '</ul>' : 
+                '<p>✅ Жодних помилок! Ідеально!</p>';
+
+            document.getElementById('quiz-content').style.display = 'none';
+        }
+
+        function retryQuiz() {
+            document.getElementById('quiz-content').style.display = 'block';
+            document.getElementById('quiz-result').classList.remove('show');
+            document.querySelectorAll('.option').forEach(o => {
+                o.classList.remove('correct', 'wrong', 'selected');
+            });
+            document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(i => {
+                i.checked = false;
+            });
+        }
+
+        // Вибір опцій
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function(e) {
+                if (e.target.tagName !== 'INPUT') {
+                    const input = this.querySelector('input');
+                    if (input.type === 'radio') {
+                        document.querySelectorAll('input[name="' + input.name + '"]').forEach(radio => {
+                            radio.closest('.option').classList.remove('selected');
+                        });
+                        input.checked = true;
+                        this.classList.add('selected');
+                    } else {
+                        input.checked = !input.checked;
+                        this.classList.toggle('selected');
+                    }
+                }
+            });
+        });
+
+        // Конфетті
+        function showConfetti() {
+            const container = document.getElementById('confetti');
+            container.style.display = 'block';
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                container.appendChild(confetti);
+            }
+
+            setTimeout(() => {
+                container.style.display = 'none';
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        // Темна тема
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            localStorage.setItem('darkTheme', document.body.classList.contains('dark-theme'));
+        }
+
+        // Перевірка збереженої теми
+        if (localStorage.getItem('darkTheme') === 'true') {
+            document.body.classList.add('dark-theme');
+        }
+
+        // Таймер уроку
+        function startTimer() {
+            let minutes = 45;
+            const timerEl = document.querySelector('.lesson-timer span:last-child');
+            
+            setInterval(() => {
+                minutes--;
+                if (minutes >= 0) {
+                    timerEl.textContent = `Залишилось: ${minutes} хв`;
+                }
+            }, 60000);
+        }
+
+        // Збереження прогресу
+        window.addEventListener('beforeunload', function() {
+            localStorage.setItem('lessonProgress', currentSection);
+        });
+
+        // Відновлення прогресу
+        const savedProgress = localStorage.getItem('lessonProgress');
+        if (savedProgress && savedProgress > 0) {
+            if (confirm('Хочете продовжити з місця, де зупинились?')) {
+                goToSection(parseInt(savedProgress));
+            }
+        }
+    </script>
+</body>
+</html>
